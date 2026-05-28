@@ -31,6 +31,36 @@ class Step1Input(QWidget):
     def _build_ui(self):
         layout = QVBoxLayout(self)
 
+        # --- 标签配置区 ---
+        label_group = QGroupBox('标签配置')
+        label_layout = QVBoxLayout(label_group)
+
+        self.label_radio_group = QButtonGroup(self)
+        radios = [
+            ('无标签', 'none'),
+            ('标签文件（按行）', 'file_line'),
+            ('标签文件（按块）', 'file_blockid'),
+            ('内嵌规则', 'embedded'),
+            ('CSV列', 'csv_col'),
+        ]
+        for i, (text, mode) in enumerate(radios):
+            rb = QRadioButton(text)
+            self.label_radio_group.addButton(rb, i)
+            rb.setProperty('mode', mode)
+            label_layout.addWidget(rb)
+            if i == 0:
+                rb.setChecked(True)
+
+        self.label_radio_group.buttonClicked.connect(self._on_label_mode_changed)
+
+        # 标签参数区
+        self.label_params_widget = QWidget()
+        self.label_params_layout = QVBoxLayout(self.label_params_widget)
+        self.label_params_layout.setContentsMargins(0, 0, 0, 0)
+        label_layout.addWidget(self.label_params_widget)
+
+        layout.addWidget(label_group)
+
         # --- 文件输入区 ---
         file_group = QGroupBox('日志文件')
         file_layout = QVBoxLayout(file_group)
@@ -67,36 +97,6 @@ class Step1Input(QWidget):
         file_layout.addWidget(self.btn_read_paste)
 
         layout.addWidget(file_group)
-
-        # --- 标签配置区 ---
-        label_group = QGroupBox('标签配置')
-        label_layout = QVBoxLayout(label_group)
-
-        self.label_radio_group = QButtonGroup(self)
-        radios = [
-            ('无标签', 'none'),
-            ('标签文件（按行）', 'file_line'),
-            ('标签文件（按块）', 'file_blockid'),
-            ('内嵌规则', 'embedded'),
-            ('CSV列', 'csv_col'),
-        ]
-        for i, (text, mode) in enumerate(radios):
-            rb = QRadioButton(text)
-            self.label_radio_group.addButton(rb, i)
-            rb.setProperty('mode', mode)
-            label_layout.addWidget(rb)
-            if i == 0:
-                rb.setChecked(True)
-
-        self.label_radio_group.buttonClicked.connect(self._on_label_mode_changed)
-
-        # 标签参数区
-        self.label_params_widget = QWidget()
-        self.label_params_layout = QVBoxLayout(self.label_params_widget)
-        self.label_params_layout.setContentsMargins(0, 0, 0, 0)
-        label_layout.addWidget(self.label_params_widget)
-
-        layout.addWidget(label_group)
 
         # --- 预览表格 ---
         preview_group = QGroupBox('数据预览')
